@@ -424,15 +424,19 @@
 
             // Draw extension line if needed
             if (apexX < leftEndpoint || apexX > rightEndpoint) {
-                const extensionStartY = apexY;
-                const extensionEndY = side1Y;
-                
+                const extensionStartX = apexX < leftEndpoint ? leftEndpoint : rightEndpoint;
+                const extensionStartY = apexY + heightInPixels;
+                const extensionEndX = apexX;
+                const extensionEndY = apexY + heightInPixels;
+
                 ctx.beginPath();
-                ctx.moveTo(apexX, extensionStartY);
-                ctx.lineTo(apexX, extensionEndY);
+                ctx.moveTo(extensionStartX, extensionStartY);
+                ctx.lineTo(extensionEndX, extensionEndY);
+                ctx.setLineDash([5, 5]);
                 ctx.strokeStyle = '#dc2626';
                 ctx.lineWidth = 2;
                 ctx.stroke();
+                ctx.setLineDash([]);
             }
 
             // Draw apex marker
