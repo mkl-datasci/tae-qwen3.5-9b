@@ -438,8 +438,10 @@
             ctx.font = '12px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText(`side1: ${side1} units`, centerX, side1Y - 10);
-            ctx.fillText(`side2: ${side2} units`, apexX - 10, apexY - 10);
-            ctx.fillText(`side3: ${side3} units`, apexX + 10, apexY - 10);
+            const side2MidX = (leftEndpoint + apexX) / 2;
+            const side3MidX = (apexX + rightEndpoint) / 2;
+            ctx.fillText(`side2: ${side2} units`, side2MidX, apexY + 10);
+            ctx.fillText(`side3: ${side3} units`, side3MidX, apexY + 10);
 
             // Draw height label
             ctx.fillStyle = '#dc2626';
