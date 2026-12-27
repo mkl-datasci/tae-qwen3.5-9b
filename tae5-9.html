@@ -22,7 +22,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Triangle Area Simulation</title>
+    <title>Triangle Area Explorer</title>
     <style>
         * {
             margin: 0;
@@ -172,23 +172,27 @@
             <canvas id="canvas" width="600" height="400"></canvas>
         </div>
         <div class="control-panel">
-            <h1>Triangle Area Simulation</h1>
+            <h1 style="text-align: center;">Triangle Area Explorer</h1>
             <div class="readout">
-                <div class="readout-label">Area of Triangle</div>
+                <div class="readout-label">
+                    Area of Triangle<br>
+                    = ½ x Base x Perpendicular Height<br>
+                    = ½ x <span style="font-weight: 600; color: #1e40af;">side1</span> x <span style="font-weight: 600; color: #dc2626;">h</span>
+                </div>
                 <div class="readout-value" id="areaReadout">0.00</div>
                 <div class="readout-unit">units²</div>
             </div>
             <div class="controls">
                 <div class="btn-group">
-                    <button class="btn-lock" id="lockBtn">Lock Y</button>
+                    <button class="btn-lock" id="lockBtn">Lock Height</button>
                 </div>
                 <button class="btn-reset" id="resetBtn">Reset</button>
             </div>
-            <div class="info">
+            <div class="info" style="text-align: justify;">
                 <strong>Instructions:</strong>
                 <ul>
-                    <li>Drag the triangle apex to change height</li>
-                    <li>Lock Y restricts vertical movement</li>
+                    <li>Drag the triangle's tip (apex) to change its height (h)</li>
+                    <li>Lock Height restricts its vertical movement so you can only move it left or right</li>
                 </ul>
             </div>
         </div>
@@ -290,19 +294,12 @@
             const centerX = canvasWidth / 2;
             const leftEndpoint = centerX - side1 * unitScale / 2;
             const rightEndpoint = centerX + side1 * unitScale / 2;
-            // Draw side1 (horizontal line)
-            ctx.beginPath();
-            ctx.moveTo(leftEndpoint, side1Y);
-            ctx.lineTo(rightEndpoint, side1Y);
-            ctx.strokeStyle = '#1e40af';
-            ctx.lineWidth = 3;
-            ctx.stroke();
             // Calculate actual side lengths from current apex position
             const side2Length = Math.sqrt(Math.pow(apexX - leftEndpoint, 2) + Math.pow(apexY - side1Y, 2));
             const side3Length = Math.sqrt(Math.pow(rightEndpoint - apexX, 2) + Math.pow(apexY - side1Y, 2));
             side2 = side2Length / unitScale;
             side3 = side3Length / unitScale;
-            // Draw side2 and side3
+            // Draw triangle bounds and fill area
             ctx.beginPath();
             ctx.moveTo(leftEndpoint, side1Y);
             ctx.lineTo(apexX, apexY);
@@ -310,9 +307,31 @@
             ctx.closePath();
             ctx.fillStyle = 'rgba(59, 130, 246, 0.15)';
             ctx.fill();
+            ctx.strokeStyle = '#fafbfc';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            // Draw side1 (horizontal line)
+            ctx.beginPath();
+            ctx.moveTo(leftEndpoint, side1Y);
+            ctx.lineTo(rightEndpoint, side1Y);
             ctx.strokeStyle = '#1e40af';
             ctx.lineWidth = 2;
             ctx.stroke();
+            // Draw side2
+            ctx.beginPath();
+            ctx.moveTo(leftEndpoint, side1Y);
+            ctx.lineTo(apexX, apexY);
+            ctx.strokeStyle = '#008000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            // Draw side3
+            ctx.beginPath();
+            ctx.moveTo(rightEndpoint, side1Y);
+            ctx.lineTo(apexX, apexY);
+            ctx.strokeStyle = '#800080';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
             // Draw height perpendicular (dashed line from apex to side1 level)
             const heightInPixels = Math.abs(apexY - side1Y);
             const height = heightInPixels / unitScale;
@@ -351,11 +370,13 @@
             ctx.fillStyle = '#1e40af';
             ctx.font = '12px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(`side1: ${side1} units`, centerX, side1Y - 10);
+            ctx.fillText(`side1: ${side1} units`, centerX, side1Y + 20);
             const side2MidX = (leftEndpoint + apexX) / 2;
             const side3MidX = (apexX + rightEndpoint) / 2;
-            ctx.fillText(`side2: ${side2.toFixed(2)} units`, side2MidX, apexY + 10);
-            ctx.fillText(`side3: ${side3.toFixed(2)} units`, side3MidX, apexY + 10);
+            ctx.fillStyle = '#008000';
+            ctx.fillText(`side2: ${side2.toFixed(2)} units`, side2MidX - 40, apexY + 20);
+            ctx.fillStyle = '#800080';
+            ctx.fillText(`side3: ${side3.toFixed(2)} units`, side3MidX + 40, apexY + 20);
             // Draw height label
             ctx.fillStyle = '#dc2626';
             ctx.fillText(`h: ${height.toFixed(2)} units`, apexX, apexY - unitScale / 2);
