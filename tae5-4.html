@@ -311,10 +311,10 @@
 
         function calculateArea() {
             // Area = 0.5 * side1_length * height_perpendicular
-            // Keep area between 3 and 30 units²
-            const height = Math.abs(apexY - side1Y);
+            const height = Math.abs(apexY - side1Y) / unitScale;
             let area = 0.5 * side1 * height;
-
+            
+            // Keep area between 3 and 30 units²
             // Clamp area to [3, 30]
             // area = Math.max(3, Math.min(30, area));
 
@@ -404,8 +404,8 @@
             ctx.stroke();
 
             // Draw height perpendicular (dashed line from apex to side1 level)
-            const height = Math.abs(apexY - side1Y);
-            const heightInPixels = height * unitScale;
+            const heightInPixels = Math.abs(apexY - side1Y);
+            const height = heightInPixels / unitScale;
 
             ctx.beginPath();
             ctx.moveTo(apexX, apexY);
