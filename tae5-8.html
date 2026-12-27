@@ -15,9 +15,9 @@
                         <body>
                             <!DOCTYPE html>
 <!-- === CONTRACT: DO NOT RENAME OR REMOVE === -->
-<!-- Element IDs: canvas, controlPanel, cycleBtn, lockBtn, resetBtn, areaReadout -->
-<!-- State Variables: side1, side2, side3, apexX, apexY, isLocked, cycleIndex -->
-<!-- Core Functions: calculateApexPosition, drawTriangle, calculateArea, cycleSides, lockYPosition, resetSimulation -->
+<!-- Element IDs: canvas, controlPanel, lockBtn, resetBtn, areaReadout -->
+<!-- State Variables: side1, side2, side3, apexX, apexY, isLocked -->
+<!-- Core Functions: calculateApexPosition, drawTriangle, calculateArea, lockYPosition, resetSimulation -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -29,7 +29,6 @@
             padding: 0;
             box-sizing: border-box;
         }
-
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
             background: #f5f7fa;
@@ -39,7 +38,6 @@
             align-items: center;
             padding: 20px;
         }
-
         .card {
             background: #ffffff;
             border-radius: 12px;
@@ -51,7 +49,6 @@
             padding: 20px;
             gap: 20px;
         }
-
         .canvas-container {
             flex: 1;
             display: flex;
@@ -62,26 +59,22 @@
             border: 2px solid #e2e8f0;
             overflow: hidden;
         }
-
         canvas {
             display: block;
             cursor: crosshair;
         }
-
         .control-panel {
             flex: 0 0 220px;
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
-
         h1 {
             font-size: 18px;
             font-weight: 600;
             color: #1e293b;
             margin-bottom: 8px;
         }
-
         .readout {
             background: #f0f9ff;
             border: 1px solid #7dd3fc;
@@ -89,35 +82,29 @@
             padding: 12px;
             text-align: center;
         }
-
         .readout-label {
             font-size: 12px;
             color: #64748b;
             margin-bottom: 4px;
         }
-
         .readout-value {
             font-size: 24px;
             font-weight: 700;
             color: #0369a1;
         }
-
         .readout-unit {
             font-size: 12px;
             color: #64748b;
         }
-
         .controls {
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
-
         .btn-group {
             display: flex;
             gap: 8px;
         }
-
         button {
             flex: 1;
             padding: 10px 14px;
@@ -128,76 +115,51 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
-
-        .btn-cycle {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-        .btn-cycle:hover {
-            background: #bfdbfe;
-        }
-
-        .btn-cycle:active {
-            background: #93c5fd;
-        }
-
         .btn-lock {
             background: #fef3c7;
             color: #92400e;
         }
-
         .btn-lock:hover {
             background: #fde68a;
         }
-
         .btn-lock.active {
             background: #fbbf24;
             color: #78350f;
         }
-
         .btn-reset {
             background: #fee2e2;
             color: #991b1b;
         }
-
         .btn-reset:hover {
             background: #fecaca;
         }
-
         .btn-reset:active {
             background: #fca5a5;
         }
-
         .info {
             font-size: 11px;
             color: #64748b;
             line-height: 1.5;
         }
-
         .info ul {
             list-style: none;
             padding-left: 0;
         }
-
         .info li {
             margin-bottom: 2px;
             padding-left: 12px;
             position: relative;
         }
-
         .info li::before {
             content: "•";
             position: absolute;
             left: 0;
             color: #94a3b8;
         }
-
         @media (max-width: 750px) {
             .card {
                 flex-direction: column;
             }
-
             .control-panel {
                 flex: 1;
             }
@@ -218,7 +180,6 @@
             </div>
             <div class="controls">
                 <div class="btn-group">
-                    <button class="btn-cycle" id="cycleBtn">Cycle Sides</button>
                     <button class="btn-lock" id="lockBtn">Lock Y</button>
                 </div>
                 <button class="btn-reset" id="resetBtn">Reset</button>
@@ -227,13 +188,11 @@
                 <strong>Instructions:</strong>
                 <ul>
                     <li>Drag the triangle apex to change height</li>
-                    <li>Cycle button rotates side lengths</li>
                     <li>Lock Y restricts vertical movement</li>
                 </ul>
             </div>
         </div>
     </div>
-
     <script>
         // === STATE VARIABLES ===
         let side1 = 6;
@@ -242,143 +201,95 @@
         let apexX = 300;
         let apexY = 300;
         let isLocked = false;
-        let cycleIndex = 0;
         let unitScale = 20;
         let canvasOffsetX = 50;
         let canvasOffsetY = 50;
         let side1Y = 360;
-
         // === CORE FUNCTIONS ===
-
         function calculateApexPosition() {
             // Calculate apex position using law of cosines
             // side1 is horizontal from (canvasOffsetX + canvasWidth/2 - side1*unitScale/2, apexY)
             // to (canvasOffsetX + canvasWidth/2 + side1*unitScale/2, apexY)
             // We need to find apexX such that distance to endpoints equals side2 and side3
-            
             const centerX = canvasOffsetX + canvasWidth / 2;
             const leftEndpoint = centerX - side1 * unitScale / 2;
             const rightEndpoint = centerX + side1 * unitScale / 2;
-
             // Use law of cosines to find the angle at the apex
             // side1² = side2² + side3² - 2*side2*side3*cos(angle)
             // cos(angle) = (side2² + side3² - side1²) / (2*side2*side3)
             const cosAngle = (side2 * side2 + side3 * side3 - side1 * side1) / (2 * side2 * side3);
             const cosAngleClamped = Math.max(-1, Math.min(1, cosAngle));
             const angle = Math.acos(cosAngleClamped);
-
             // Calculate height using area formula: Area = 0.5 * side1 * height
             // We'll calculate height from the apex to side1 line
             // Using Heron's formula for area, then height = 2*Area/side1
             const semiPerimeter = (side1 + side2 + side3) / 2;
             const area = Math.sqrt(semiPerimeter * (semiPerimeter - side1) * (semiPerimeter - side2) * (semiPerimeter - side3));
             const height = 2 * area / side1;
-
             // Calculate the distance from apex to side1 line
             const heightInPixels = height * unitScale;
-
             // Find apex X position using law of cosines on one side
             // side2² = side1_left² + height² - 2*side1_left*height*cos(theta)
             // Simpler: use projection formula
             const projection = (side2 * side2 - side3 * side3) / (2 * side1);
             const apexXFromCenter = (projection - side1 / 2) * unitScale;
-
             // Calculate actual Y position
             // Use distance formula: side2² = (apexX - leftEndpoint)² + (apexY - side1Y)²
             const side1Y = apexY;
             const leftEndpointX = centerX - side1 * unitScale / 2;
             const rightEndpointX = centerX + side1 * unitScale / 2;
-
             // Solve for apexX using intersection of two circles
             const d = side1 * unitScale;
             const x0 = leftEndpointX;
             const y0 = side1Y;
             const x1 = rightEndpointX;
             const y1 = side1Y;
-
             const dx = x1 - x0;
             const dy = y1 - y0;
             const d2 = dx * dx + dy * dy;
-
             const a = (side2 * side2 - side3 * side3 + d2) / (2 * d);
             const x2 = x0 + a * dx / d;
             const h = Math.sqrt(Math.max(0, side2 * side2 - a * a));
-
             // Two possible positions (above and below side1)
             apexX = x2;
             apexY = side1Y - h; // Place above side1
         }
-
         function calculateArea() {
             // Area = 0.5 * side1_length * height_perpendicular
             const height = Math.abs(apexY - side1Y) / unitScale;
             let area = 0.5 * side1 * height;
-            
             // Keep area between 3 and 30 units²
             // Clamp area to [3, 30]
             // area = Math.max(3, Math.min(30, area));
-
             return area;
         }
-
-        function cycleSides() {
-            cycleIndex = (cycleIndex + 1) % 3;
-
-            // Anticlockwise cycle:
-            // side1: 6 → 4 → 3 → 6
-            // side2: 3 → 6 → 4 → 3
-            // side3: 4 → 3 → 6 → 4
-            const sides = [
-                { side1: 6, side2: 3, side3: 4 },
-                { side1: 4, side2: 6, side3: 3 },
-                { side1: 3, side2: 4, side3: 6 }
-            ];
-
-            const current = sides[cycleIndex];
-            side1 = current.side1;
-            side2 = current.side2;
-            side3 = current.side3;
-
-            // Recalculate apex position for new side lengths
-            calculateApexPosition();
-            drawTriangle();
-            updateReadout();
-        }
-
         function lockYPosition() {
             isLocked = !isLocked;
             const btn = document.getElementById('lockBtn');
             btn.classList.toggle('active', isLocked);
         }
-
         function resetSimulation() {
             side1 = 6;
             side2 = 3;
             side3 = 4;
-            cycleIndex = 0;
             apexX = 300;
             apexY = 300;
             calculateApexPosition();
             drawTriangle();
             updateReadout();
         }
-
         function drawTriangle() {
             const ctx = canvas.getContext('2d');
             const canvasWidth = 600;
             const canvasHeight = 400;
-
             // Clear canvas
             ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-
             // Calculate side1 Y position (at bottom of canvas)
             const side1Y = canvasHeight - 40;
-
             // Calculate endpoints of side1
             const centerX = canvasWidth / 2;
             const leftEndpoint = centerX - side1 * unitScale / 2;
             const rightEndpoint = centerX + side1 * unitScale / 2;
-
             // Draw side1 (horizontal line)
             ctx.beginPath();
             ctx.moveTo(leftEndpoint, side1Y);
@@ -386,13 +297,11 @@
             ctx.strokeStyle = '#1e40af';
             ctx.lineWidth = 3;
             ctx.stroke();
-
             // Calculate actual side lengths from current apex position
             const side2Length = Math.sqrt(Math.pow(apexX - leftEndpoint, 2) + Math.pow(apexY - side1Y, 2));
             const side3Length = Math.sqrt(Math.pow(rightEndpoint - apexX, 2) + Math.pow(apexY - side1Y, 2));
             side2 = side2Length / unitScale;
             side3 = side3Length / unitScale;
-
             // Draw side2 and side3
             ctx.beginPath();
             ctx.moveTo(leftEndpoint, side1Y);
@@ -404,11 +313,9 @@
             ctx.strokeStyle = '#1e40af';
             ctx.lineWidth = 2;
             ctx.stroke();
-
             // Draw height perpendicular (dashed line from apex to side1 level)
             const heightInPixels = Math.abs(apexY - side1Y);
             const height = heightInPixels / unitScale;
-
             ctx.beginPath();
             ctx.moveTo(apexX, apexY);
             ctx.lineTo(apexX, side1Y);
@@ -417,18 +324,15 @@
             ctx.lineWidth = 2;
             ctx.stroke();
             ctx.setLineDash([]);
-
             // Check if height falls outside side1
             const projection = (side2 * side2 - side3 * side3) / (2 * side1);
             const apexXFromLeft = leftEndpoint + projection * unitScale;
-
             // Draw extension line if needed
             if (apexX < leftEndpoint || apexX > rightEndpoint) {
                 const extensionStartX = apexX < leftEndpoint ? leftEndpoint : rightEndpoint;
                 const extensionStartY = apexY + heightInPixels;
                 const extensionEndX = apexX;
                 const extensionEndY = apexY + heightInPixels;
-
                 ctx.beginPath();
                 ctx.moveTo(extensionStartX, extensionStartY);
                 ctx.lineTo(extensionEndX, extensionEndY);
@@ -438,13 +342,11 @@
                 ctx.stroke();
                 ctx.setLineDash([]);
             }
-
             // Draw apex marker
             ctx.beginPath();
             ctx.arc(apexX, apexY, 6, 0, Math.PI * 2);
             ctx.fillStyle = '#000';
             ctx.fill();
-
             // Draw labels for side lengths
             ctx.fillStyle = '#1e40af';
             ctx.font = '12px sans-serif';
@@ -454,36 +356,28 @@
             const side3MidX = (apexX + rightEndpoint) / 2;
             ctx.fillText(`side2: ${side2.toFixed(2)} units`, side2MidX, apexY + 10);
             ctx.fillText(`side3: ${side3.toFixed(2)} units`, side3MidX, apexY + 10);
-
             // Draw height label
             ctx.fillStyle = '#dc2626';
             ctx.fillText(`h: ${height.toFixed(2)} units`, apexX, apexY - unitScale / 2);
         }
-
         function updateReadout() {
             const area = calculateArea();
             document.getElementById('areaReadout').textContent = area.toFixed(2);
         }
-
         // === EVENT LISTENERS ===
-
         const canvas = document.getElementById('canvas');
-        const cycleBtn = document.getElementById('cycleBtn');
         const lockBtn = document.getElementById('lockBtn');
         const resetBtn = document.getElementById('resetBtn');
         const areaReadout = document.getElementById('areaReadout');
-
         let isDragging = false;
         let dragStartX = 0;
         let dragStartY = 0;
-
         canvas.addEventListener('mousedown', (e) => {
             const rect = canvas.getBoundingClientRect();
             const mouseX = e.clientX - rect.left;
             const mouseY = e.clientY - rect.top;
-
             // Check if clicking near apex
-            const distance = Math.sqrt((mouseX - apexX) ** 2 + (mouseY - apexY) ** 2);
+            const distance = Math.sqrt((mouseX - apexX) **2 + (mouseY - apexY)** 2);
             if (distance < 15) {
                 isDragging = true;
                 dragStartX = mouseX;
@@ -491,7 +385,6 @@
                 canvas.style.cursor = 'grabbing';
             }
         });
-
         canvas.addEventListener('mousemove', (e) => {
             const rect = canvas.getBoundingClientRect();
             const mouseX = e.clientX - rect.left;
@@ -512,17 +405,14 @@
                 updateReadout();
             }
         });
-
         canvas.addEventListener('mouseup', () => {
             isDragging = false;
             canvas.style.cursor = 'crosshair';
         });
-
         canvas.addEventListener('mouseleave', () => {
             isDragging = false;
             canvas.style.cursor = 'crosshair';
         });
-
         // Touch support
         canvas.addEventListener('touchstart', (e) => {
             e.preventDefault();
@@ -530,58 +420,45 @@
             const touch = e.touches[0];
             const mouseX = touch.clientX - rect.left;
             const mouseY = touch.clientY - rect.top;
-
-            const distance = Math.sqrt((mouseX - apexX) ** 2 + (mouseY - apexY) ** 2);
+            const distance = Math.sqrt((mouseX - apexX) **2 + (mouseY - apexY)** 2);
             if (distance < 15) {
                 isDragging = true;
                 dragStartX = mouseX;
                 dragStartY = mouseY;
             }
         }, { passive: false });
-
         canvas.addEventListener('touchmove', (e) => {
             e.preventDefault();
             const rect = canvas.getBoundingClientRect();
             const touch = e.touches[0];
             const mouseX = touch.clientX - rect.left;
             const mouseY = touch.clientY - rect.top;
-
             if (isDragging) {
                 let newX = mouseX;
                 let newY = mouseY;
-
                 newX = Math.max(0, Math.min(600, newX));
                 newY = Math.max(0, Math.min(400, newY));
-
                 if (isLocked) {
                     newY = apexY;
                 }
-
                 apexX = newX;
                 apexY = newY;
-
                 drawTriangle();
                 updateReadout();
             }
         }, { passive: false });
-
         canvas.addEventListener('touchend', () => {
             isDragging = false;
         });
-
         // Button event listeners
-        cycleBtn.addEventListener('click', cycleSides);
         lockBtn.addEventListener('click', lockYPosition);
         resetBtn.addEventListener('click', resetSimulation);
-
         // === INITIALIZATION ===
-
         // Set canvas dimensions
         const canvasWidth = 600;
         const canvasHeight = 400;
         canvas.style.width = canvasWidth + 'px';
         canvas.style.height = canvasHeight + 'px';
-
         // Initialize
         calculateApexPosition();
         drawTriangle();
