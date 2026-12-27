@@ -236,7 +236,7 @@ _*Where possible, use targeted FIND AND REPLACE PATCHES + manual edits to the ex
 ## FULL REWRITE (/rewrite)
 ```
 # REQUESTED FIX:
-Remove the Cycle Sides button and feature.
+[Describe ONE specific feature, tweak or bug fix in plain English. Optional: Specify any new element ID, default value or edge case.]
 
 # IMPORTANT
 * Do NOT rename, remove, or reorganize existing HTML element IDs, CSS layout/styling, state keys, or core function names unless the requested change explicitly requires it.
