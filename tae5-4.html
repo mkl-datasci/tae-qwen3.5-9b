@@ -385,6 +385,12 @@
             ctx.lineWidth = 3;
             ctx.stroke();
 
+            // Calculate actual side lengths from current apex position
+            const side2Length = Math.sqrt(Math.pow(apexX - leftEndpoint, 2) + Math.pow(apexY - side1Y, 2));
+            const side3Length = Math.sqrt(Math.pow(rightEndpoint - apexX, 2) + Math.pow(apexY - side1Y, 2));
+            side2 = side2Length / unitScale;
+            side3 = side3Length / unitScale;
+
             // Draw side2 and side3
             ctx.beginPath();
             ctx.moveTo(leftEndpoint, side1Y);
@@ -440,8 +446,8 @@
             ctx.fillText(`side1: ${side1} units`, centerX, side1Y - 10);
             const side2MidX = (leftEndpoint + apexX) / 2;
             const side3MidX = (apexX + rightEndpoint) / 2;
-            ctx.fillText(`side2: ${side2} units`, side2MidX, apexY + 10);
-            ctx.fillText(`side3: ${side3} units`, side3MidX, apexY + 10);
+            ctx.fillText(`side2: ${side2.toFixed(2)} units`, side2MidX, apexY + 10);
+            ctx.fillText(`side3: ${side3.toFixed(2)} units`, side3MidX, apexY + 10);
 
             // Draw height label
             ctx.fillStyle = '#dc2626';
